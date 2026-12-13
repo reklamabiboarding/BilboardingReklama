@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIXEL BILLBOARD — твоя реклама в интернете</title>
+<style>
+:root{--bg:#080b14;--panel:#111827;--muted:#9aa7bd;--line:#253149;--accent:#7c5cff;--cyan:#25d5e8;--green:#32d296}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#20204a 0,#080b14 55%);color:#f7f8ff;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.wrap{max-width:1180px;margin:auto;padding:28px 18px 60px}
+header{text-align:center;padding:30px 0 24px}
+.logo{font-size:clamp(28px,6vw,54px);font-weight:950;letter-spacing:-2px;margin:0;background:linear-gradient(90deg,#fff,#a99aff,#37e0ec);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);margin:10px 0 0;font-size:15px}
+.pill{display:inline-flex;gap:8px;align-items:center;margin-top:18px;border:1px solid #344263;border-radius:99px;padding:7px 12px;color:#c9d2e8;font-size:12px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.75fr);gap:18px;align-items:start}
+.panel{background:linear-gradient(145deg,rgba(20,29,48,.96),rgba(12,18,31,.96));border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 18px 60px #0005}
+.panel h2{font-size:18px;margin:0 0 7px}
+.help{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 16px}
+.stats{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 15px}
+.stat{background:#0b1220;border:1px solid #26334c;border-radius:12px;padding:9px 12px;min-width:110px}
+.stat b{display:block;font-size:18px}.stat span{font-size:11px;color:var(--muted)}
+.gridbox{background:#080e1a;border:1px solid #26334c;border-radius:14px;padding:10px;overflow:auto}
+.pixel-grid{display:grid;grid-template-columns:repeat(40,minmax(7px,1fr));gap:3px;min-width:390px}
+.pixel{aspect-ratio:1;border:0;border-radius:3px;background:#28344b;cursor:pointer;padding:0;transition:transform .12s,background .12s;position:relative}
+.pixel:hover{transform:scale(1.25);z-index:2;background:#a89aff}
+.pixel.selected{background:var(--accent);box-shadow:0 0 0 1px #c5baff,0 0 10px #7c5cff88}
+.pixel.taken{background:#263a54;cursor:not-allowed;opacity:.65}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:12px}
+.key{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:#28344b}.key.sel{background:var(--accent)}.key.taken{background:#263a54}
+.price{font-size:30px;font-weight:850;margin:4px 0 14px}
+.price small{font-size:13px;color:var(--muted);font-weight:500}
+label{display:block;font-size:12px;color:#c7d1e4;margin:13px 0 6px}
+input,textarea{width:100%;border:1px solid #2b3953;border-radius:10px;background:#0a1220;color:white;padding:11px 12px;font:inherit;font-size:14px;outline:none}
+input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px #7c5cff22}
+textarea{min-height:75px;resize:vertical}
+button.action{border:0;border-radius:11px;padding:12px 15px;font-weight:800;cursor:pointer;color:#fff;background:linear-gradient(100deg,#7657ff,#28bfe0);width:100%;margin-top:16px;font-size:14px}
+button.action:disabled{opacity:.45;cursor:not-allowed}
+.secondary{background:#1b2940!important;border:1px solid #34435d!important}
+.note{font-size:11px;line-height:1.5;color:var(--muted);margin:12px 0 0}
+.message{display:none;margin-top:12px;padding:11px;border-radius:10px;background:#102d2b;border:1px solid #1d675c;color:#b9ffea;font-size:13px;line-height:1.45}
+footer{text-align:center;color:#71809a;font-size:11px;padding:22px 0}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.wrap{padding:14px 12px 40px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1 class="logo">PIXEL BILLBOARD</h1>
+  <p class="sub">Твоя реклама. Твой маленький кусочек интернета.</p>
+  <div class="pill"><span class="dot"></span> ДЕМО-ПРОЕКТ · 1 000 ПИКСЕЛЕЙ</div>
+</header>
+<div class="layout">
+  <section class="panel">
+    <h2>Выбери свои пиксели</h2>
+    <p class="help">Нажимай на свободные квадратики, чтобы выбрать рекламное место. На этой демоверсии все места доступны.</p>
+    <div class="stats">
+      <div class="stat"><b id="freeCount">1 000</b><span>свободно</span></div>
+      <div class="stat"><b id="selectedCount">0</b><span>выбрано тобой</span></div>
+      <div class="stat"><b>100 ₽</b><span>за один пиксель*</span></div>
+    </div>
+    <div class="gridbox"><div class="pixel-grid" id="pixelGrid" aria-label="Сетка рекламных пикселей"></div></div>
+    <div class="legend"><span><i class="key"></i>Свободно</span><span><i class="key sel"></i>Твой выбор</span><span><i class="key taken"></i>Занято (появится после запуска)</span></div>
+    <p class="note">*Цена условная, для демонстрации. Сейчас это тестовый макет, реальные покупки не проводятся.</p>
+  </section>
+  <aside class="panel">
+    <h2>Оформи заявку</h2>
+    <p class="help">Выбери пиксели слева и оставь данные для своей рекламы.</p>
+    <div class="price"><span id="total">0</span> ₽ <small>итого</small></div>
+    <form id="orderForm">
+      <label for="company">Название / имя</label>
+      <input id="company" required maxlength="70" placeholder="Например, Автосервис «Турбо»">
+      <label for="link">Ссылка на сайт или соцсеть</label>
+      <input id="link" type="url" placeholder="https://example.ru">
+      <label for="imageUrl">Ссылка на картинку рекламы (необязательно)</label>
+      <input id="imageUrl" type="url" placeholder="https://...">
+      <label for="description">Что рекламируем?</label>
+      <textarea id="description" maxlength="300" placeholder="Коротко расскажи о своей рекламе"></textarea>
+      <button class="action" id="submitBtn" type="submit" disabled>Сначала выбери пиксели</button>
+      <button class="action secondary" id="clearBtn" type="button">Очистить выбор</button>
+      <div class="message" id="message" role="status"></div>
+    </form>
+    <p class="note">Заявка сохраняется только в этом браузере для демонстрации. Для настоящего сайта понадобятся сервер, база данных, модерация, приём платежей и оформление рекламы по закону.</p>
+  </aside>
+</div>
+<footer>PIXEL BILLBOARD · Первая демоверсия идеи</footer>
+</div>
+<script>
+const grid=document.getElementById('pixelGrid');
+const selected=new Set();
+const PRICE=100;
+for(let i=0;i<1000;i++){
+ const cell=document.createElement('button');
+ cell.type='button'; cell.className='pixel'; cell.title='Пиксель №'+(i+1); cell.setAttribute('aria-label','Пиксель №'+(i+1));
+ cell.addEventListener('click',()=>{if(selected.has(i)){selected.delete(i);cell.classList.remove('selected')}else{selected.add(i);cell.classList.add('selected')}update()});
+ grid.appendChild(cell);
+}
+function update(){
+ document.getElementById('selectedCount').textContent=selected.size.toLocaleString('ru-RU');
+ document.getElementById('total').textContent=(selected.size*PRICE).toLocaleString('ru-RU');
+ const btn=document.getElementById('submitBtn');
+ btn.disabled=selected.size===0;
+ btn.textContent=selected.size?`Оставить заявку · ${selected.size} пикс.`:'Сначала выбери пиксели';
+}
+document.getElementById('clearBtn').addEventListener('click',()=>{
+ selected.clear(); document.querySelectorAll('.pixel.selected').forEach(x=>x.classList.remove('selected')); update();
+ document.getElementById('message').style.display='none';
+});
+document.getElementById('orderForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ if(!selected.size)return;
+ const order={
+  company:document.getElementById('company').value.trim(),
+  link:document.getElementById('link').value.trim(),
+  imageUrl:document.getElementById('imageUrl').value.trim(),
+  description:document.getElementById('description').value.trim(),
+  pixels:[...selected].map(n=>n+1),
+  total:selected.size*PRICE,
+  createdAt:new Date().toISOString()
+ };
+ const orders=JSON.parse(localStorage.getItem('pixelBillboardDemoOrders')||'[]');
+ orders.push(order); localStorage.setItem('pixelBillboardDemoOrders',JSON.stringify(orders));
+ const msg=document.getElementById('message');
+ msg.style.display='block';
+ msg.textContent=`Демо-заявка сохранена! Выбрано ${selected.size} пикселей на сумму ${order.total.toLocaleString('ru-RU')} ₽. Это тест: деньги не списывались, заявка не отправлена владельцу сайта.`;
+});
+update();
+</script>
+</body>
+</html>
